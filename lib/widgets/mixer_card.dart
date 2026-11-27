@@ -1,18 +1,13 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import '../models/system_telemetry.dart';
 
 class MixerCard extends StatelessWidget {
   final MixerTelemetry mixer;
-  final ValueChanged<bool> onCommandChanged;
-  final ValueChanged<double> onFrequencyChanged;
 
   const MixerCard({
     super.key,
     required this.mixer,
-    required this.onCommandChanged,
-    required this.onFrequencyChanged,
   });
 
   @override
@@ -75,7 +70,7 @@ class MixerCard extends StatelessWidget {
                     ),
                     SizedBox(height: 2),
                     Text(
-                      'Monitoring Arus & Frekuensi Inverter',
+                      'Monitoring Status, Arus & Frekuensi Inverter',
                       style: TextStyle(
                         color: Color(0xFF94A3B8),
                         fontSize: 12,
@@ -106,7 +101,7 @@ class MixerCard extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: _MetricTile(
-                  label: 'Frequency',
+                  label: 'Frequency Aktual',
                   value: mixer.frequencyHz.toStringAsFixed(1),
                   unit: 'Hz',
                   icon: CupertinoIcons.waveform_path_ecg,
@@ -117,157 +112,97 @@ class MixerCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
 
-          // Panel Frequency Control (VFD)
+          // Panel Monitoring Setpoint Frequency VFD & Status Operasi (Read-Only)
           Container(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
               color: const Color(0xFF0F172A),
               borderRadius: BorderRadius.circular(14),
               border: Border.all(color: const Color(0xFF334155)),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Row(
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Row(
-                      children: [
-                        Icon(
-                          CupertinoIcons.slider_horizontal_3,
-                          size: 16,
-                          color: Color(0xFF38BDF8),
-                        ),
-                        SizedBox(width: 6),
-                        Text(
-                          'Frequency Control (VFD)',
-                          style: TextStyle(
-                            color: Color(0xFF94A3B8),
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
+                Expanded(
+                  child: Row(
+                    children: [
+                      const Icon(
+                        CupertinoIcons.speedometer,
+                        size: 16,
+                        color: Color(0xFF38BDF8),
+                      ),
+                      const SizedBox(width: 8),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Set Frequency VFD',
+                            style: TextStyle(
+                              color: Color(0xFF94A3B8),
+                              fontSize: 11,
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                    Row(
-                      children: [
-                        _FreqStepButton(
-                          icon: CupertinoIcons.minus,
-                          onTap: () {
-                            HapticFeedback.selectionClick();
-                            onFrequencyChanged(mixer.setFrequencyHz - 1.0);
-                          },
-                        ),
-                        const SizedBox(width: 10),
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.baseline,
-                          textBaseline: TextBaseline.alphabetic,
-                          children: [
-                            Text(
-                              mixer.setFrequencyHz.toStringAsFixed(1),
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 22,
-                                fontWeight: FontWeight.w800,
-                                fontFeatures: [FontFeature.tabularFigures()],
-                              ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '${mixer.setFrequencyHz.toStringAsFixed(1)} Hz',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                              fontFeatures: [FontFeature.tabularFigures()],
                             ),
-                            const SizedBox(width: 4),
-                            const Text(
-                              'Hz',
-                              style: TextStyle(
-                                color: Color(0xFF38BDF8),
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(width: 10),
-                        _FreqStepButton(
-                          icon: CupertinoIcons.plus,
-                          onTap: () {
-                            HapticFeedback.selectionClick();
-                            onFrequencyChanged(mixer.setFrequencyHz + 1.0);
-                          },
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                SizedBox(
-                  width: double.infinity,
-                  child: CupertinoSlider(
-                    value: mixer.setFrequencyHz.clamp(0.0, 50.0),
-                    min: 0.0,
-                    max: 50.0,
-                    activeColor: const Color(0xFF38BDF8),
-                    onChanged: onFrequencyChanged,
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
-                const Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      '0.0 Hz',
-                      style: TextStyle(
-                        color: Color(0xFF64748B),
-                        fontSize: 10,
+                Container(
+                  width: 1,
+                  height: 30,
+                  color: const Color(0xFF334155),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Row(
+                    children: [
+                      Icon(
+                        isRunning
+                            ? CupertinoIcons.checkmark_circle_fill
+                            : CupertinoIcons.pause_circle_fill,
+                        size: 16,
+                        color: statusColor,
                       ),
-                    ),
-                    Text(
-                      '25.0 Hz',
-                      style: TextStyle(
-                        color: Color(0xFF64748B),
-                        fontSize: 10,
+                      const SizedBox(width: 8),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Status Command',
+                            style: TextStyle(
+                              color: Color(0xFF94A3B8),
+                              fontSize: 11,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            mixer.command.toUpperCase(),
+                            style: TextStyle(
+                              color: statusColor,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                    Text(
-                      'Rated 50.0 Hz',
-                      style: TextStyle(
-                        color: Color(0xFF64748B),
-                        fontSize: 10,
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ],
             ),
-          ),
-          const SizedBox(height: 18),
-
-          // Tombol Kontrol START & STOP Mixer
-          Row(
-            children: [
-              Expanded(
-                child: _ControlButton(
-                  label: 'START MIXER',
-                  icon: CupertinoIcons.play_fill,
-                  backgroundColor: const Color(0xFF10B981),
-                  isEnabled: !isRunning,
-                  onPressed: () {
-                    HapticFeedback.mediumImpact();
-                    onCommandChanged(true);
-                  },
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _ControlButton(
-                  label: 'STOP MIXER',
-                  icon: CupertinoIcons.stop_fill,
-                  backgroundColor: const Color(0xFFEF4444),
-                  isEnabled: isRunning,
-                  onPressed: () {
-                    HapticFeedback.heavyImpact();
-                    onCommandChanged(false);
-                  },
-                ),
-              ),
-            ],
           ),
         ],
       ),
@@ -411,83 +346,6 @@ class _MetricTile extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _FreqStepButton extends StatelessWidget {
-  final IconData icon;
-  final VoidCallback onTap;
-
-  const _FreqStepButton({
-    required this.icon,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 28,
-        height: 28,
-        decoration: BoxDecoration(
-          color: const Color(0xFF1E293B),
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: const Color(0xFF475569)),
-        ),
-        child: Icon(
-          icon,
-          color: Colors.white,
-          size: 14,
-        ),
-      ),
-    );
-  }
-}
-
-class _ControlButton extends StatelessWidget {
-  final String label;
-  final IconData icon;
-  final Color backgroundColor;
-  final bool isEnabled;
-  final VoidCallback onPressed;
-
-  const _ControlButton({
-    required this.label,
-    required this.icon,
-    required this.backgroundColor,
-    required this.isEnabled,
-    required this.onPressed,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Opacity(
-      opacity: isEnabled ? 1.0 : 0.38,
-      child: CupertinoButton(
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        color: backgroundColor,
-        disabledColor: backgroundColor.withValues(alpha: 0.4),
-        borderRadius: BorderRadius.circular(12),
-        onPressed: isEnabled ? onPressed : null,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, color: Colors.white, size: 18),
-            const SizedBox(width: 8),
-            Text(
-              label,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.5,
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

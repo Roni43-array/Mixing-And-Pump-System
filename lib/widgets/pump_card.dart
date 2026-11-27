@@ -1,24 +1,13 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import '../models/system_telemetry.dart';
 
 class PumpCard extends StatelessWidget {
   final PumpTelemetry pump;
-  final ValueChanged<bool> onCommandChanged;
-  final ValueChanged<double> onPressureSvChanged;
-  final ValueChanged<String> onPidModeChanged;
-  final ValueChanged<double> onManualOutputChanged;
-  final VoidCallback onOpenTuningSheet;
 
   const PumpCard({
     super.key,
     required this.pump,
-    required this.onCommandChanged,
-    required this.onPressureSvChanged,
-    required this.onPidModeChanged,
-    required this.onManualOutputChanged,
-    required this.onOpenTuningSheet,
   });
 
   @override
@@ -82,7 +71,7 @@ class PumpCard extends StatelessWidget {
                     ),
                     SizedBox(height: 2),
                     Text(
-                      'Ampere, Frekuensi, Pressure PV/SV & PID Loop',
+                      'Monitoring Ampere, Frekuensi, Pressure PV/SV & PID',
                       style: TextStyle(
                         color: Color(0xFF94A3B8),
                         fontSize: 12,
@@ -96,7 +85,7 @@ class PumpCard extends StatelessWidget {
           ),
           const SizedBox(height: 18),
 
-          // 2. Baris Elektrikal: Ampere & Frequency
+          // 2. Baris Elektrikal: Monitoring Ampere & Frequency
           Row(
             children: [
               Expanded(
@@ -124,7 +113,7 @@ class PumpCard extends StatelessWidget {
           ),
           const SizedBox(height: 14),
 
-          // 3. Panel Tekanan: Pressure PV & Pressure SV
+          // 3. Panel Tekanan: Monitoring Pressure PV & Pressure SV (Read-Only)
           Container(
             padding: const EdgeInsets.all(15),
             decoration: BoxDecoration(
@@ -179,7 +168,7 @@ class PumpCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 14),
 
-                // Baris PV dan SV berdampingan
+                // Baris PV dan SV berdampingan (Read-Only)
                 Row(
                   children: [
                     // Pressure PV (Aktual)
@@ -235,7 +224,7 @@ class PumpCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 10),
 
-                    // Pressure SV (Target + Tombol +/-)
+                    // Pressure SV (Target - Read-Only Monitoring)
                     Expanded(
                       child: Container(
                         padding: const EdgeInsets.all(12),
@@ -259,56 +248,26 @@ class PumpCard extends StatelessWidget {
                             ),
                             const SizedBox(height: 6),
                             Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              crossAxisAlignment: CrossAxisAlignment.baseline,
+                              textBaseline: TextBaseline.alphabetic,
                               children: [
-                                Row(
-                                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                                  textBaseline: TextBaseline.alphabetic,
-                                  children: [
-                                    Text(
-                                      pump.pressureSv.toStringAsFixed(2),
-                                      style: const TextStyle(
-                                        color: Color(0xFFC084FC),
-                                        fontSize: 24,
-                                        fontWeight: FontWeight.w800,
-                                        fontFeatures: [
-                                          FontFeature.tabularFigures()
-                                        ],
-                                      ),
-                                    ),
-                                    const SizedBox(width: 3),
-                                    const Text(
-                                      'Bar',
-                                      style: TextStyle(
-                                        color: Color(0xFFC084FC),
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                  ],
+                                Text(
+                                  pump.pressureSv.toStringAsFixed(2),
+                                  style: const TextStyle(
+                                    color: Color(0xFFC084FC),
+                                    fontSize: 26,
+                                    fontWeight: FontWeight.w800,
+                                    fontFeatures: [FontFeature.tabularFigures()],
+                                  ),
                                 ),
-                                Row(
-                                  children: [
-                                    _MiniStepBtn(
-                                      icon: CupertinoIcons.minus,
-                                      onTap: () {
-                                        HapticFeedback.selectionClick();
-                                        onPressureSvChanged(
-                                          pump.pressureSv - 0.25,
-                                        );
-                                      },
-                                    ),
-                                    const SizedBox(width: 4),
-                                    _MiniStepBtn(
-                                      icon: CupertinoIcons.plus,
-                                      onTap: () {
-                                        HapticFeedback.selectionClick();
-                                        onPressureSvChanged(
-                                          pump.pressureSv + 0.25,
-                                        );
-                                      },
-                                    ),
-                                  ],
+                                const SizedBox(width: 4),
+                                const Text(
+                                  'Bar',
+                                  style: TextStyle(
+                                    color: Color(0xFFC084FC),
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
                               ],
                             ),
@@ -363,7 +322,7 @@ class PumpCard extends StatelessWidget {
           ),
           const SizedBox(height: 14),
 
-          // 4. Panel PID Control
+          // 4. Panel Monitoring PID (Read-Only)
           Container(
             padding: const EdgeInsets.all(15),
             decoration: BoxDecoration(
@@ -386,7 +345,7 @@ class PumpCard extends StatelessWidget {
                         ),
                         SizedBox(width: 6),
                         Text(
-                          'PID CONTROLLER',
+                          'PID CONTROLLER MONITOR',
                           style: TextStyle(
                             color: Color(0xFFCBD5E1),
                             fontSize: 12,
@@ -396,52 +355,58 @@ class PumpCard extends StatelessWidget {
                         ),
                       ],
                     ),
-                    CupertinoSlidingSegmentedControl<String>(
-                      backgroundColor: const Color(0xFF1E293B),
-                      thumbColor: const Color(0xFF0284C7),
-                      groupValue: pump.pid.mode,
-                      children: const {
-                        'AUTO': Padding(
-                          padding: EdgeInsets.symmetric(
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
                             horizontal: 10,
                             vertical: 4,
                           ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF0284C7).withValues(alpha: 0.2),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                              color: const Color(0xFF38BDF8).withValues(alpha: 0.4),
+                            ),
+                          ),
                           child: Text(
-                            'AUTO',
-                            style: TextStyle(
-                              color: Colors.white,
+                            'MODE: ${pump.pid.mode}',
+                            style: const TextStyle(
+                              color: Color(0xFF38BDF8),
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
                         ),
-                        'MANUAL': Padding(
-                          padding: EdgeInsets.symmetric(
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
                             horizontal: 10,
                             vertical: 4,
                           ),
+                          decoration: BoxDecoration(
+                            color: statusColor.withValues(alpha: 0.16),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                              color: statusColor.withValues(alpha: 0.4),
+                            ),
+                          ),
                           child: Text(
-                            'MANUAL',
+                            'CMD: ${pump.command.toUpperCase()}',
                             style: TextStyle(
-                              color: Colors.white,
+                              color: statusColor,
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
                         ),
-                      },
-                      onValueChanged: (mode) {
-                        if (mode != null) {
-                          HapticFeedback.selectionClick();
-                          onPidModeChanged(mode);
-                        }
-                      },
+                      ],
                     ),
                   ],
                 ),
                 const SizedBox(height: 12),
 
-                // Tiga Kotak Parameter Kp, Ki, Kd + Output %
+                // Empat Kotak Monitoring Parameter Kp, Ki, Kd + Output %
                 Row(
                   children: [
                     Expanded(
@@ -471,110 +436,14 @@ class PumpCard extends StatelessWidget {
                     Expanded(
                       child: _PidParamChip(
                         label: 'Out (MV)',
-                        value: '${pump.pid.outputPercent.toStringAsFixed(0)}%',
+                        value: '${pump.pid.outputPercent.toStringAsFixed(1)}%',
                         color: const Color(0xFFC084FC),
                       ),
                     ),
                   ],
                 ),
-
-                // Jika mode MANUAL, tampilkan slider pengatur Output MV secara langsung
-                if (pump.pid.mode == 'MANUAL') ...[
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      const Text(
-                        'Manual Output:',
-                        style: TextStyle(
-                          color: Color(0xFF94A3B8),
-                          fontSize: 12,
-                        ),
-                      ),
-                      Expanded(
-                        child: CupertinoSlider(
-                          value: pump.pid.outputPercent.clamp(0.0, 100.0),
-                          min: 0.0,
-                          max: 100.0,
-                          activeColor: const Color(0xFFC084FC),
-                          onChanged: onManualOutputChanged,
-                        ),
-                      ),
-                      Text(
-                        '${pump.pid.outputPercent.toStringAsFixed(0)}%',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-                const SizedBox(height: 12),
-
-                // Tombol Tune PID & SV
-                SizedBox(
-                  width: double.infinity,
-                  child: CupertinoButton(
-                    padding: const EdgeInsets.symmetric(vertical: 10),
-                    color: const Color(0xFF1E293B),
-                    borderRadius: BorderRadius.circular(10),
-                    onPressed: onOpenTuningSheet,
-                    child: const Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          CupertinoIcons.tuningfork,
-                          color: Color(0xFF38BDF8),
-                          size: 16,
-                        ),
-                        SizedBox(width: 8),
-                        Text(
-                          'Tune Parameter PID & Setpoint SV',
-                          style: TextStyle(
-                            color: Color(0xFF38BDF8),
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
               ],
             ),
-          ),
-          const SizedBox(height: 18),
-
-          // 5. Tombol Kontrol Utama START & STOP Pump
-          Row(
-            children: [
-              Expanded(
-                child: _PumpActionButton(
-                  label: 'START PUMP',
-                  icon: CupertinoIcons.play_fill,
-                  backgroundColor: const Color(0xFF10B981),
-                  isEnabled: !isRunning,
-                  onPressed: () {
-                    HapticFeedback.mediumImpact();
-                    onCommandChanged(true);
-                  },
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _PumpActionButton(
-                  label: 'STOP PUMP',
-                  icon: CupertinoIcons.stop_fill,
-                  backgroundColor: const Color(0xFFEF4444),
-                  isEnabled: isRunning,
-                  onPressed: () {
-                    HapticFeedback.heavyImpact();
-                    onCommandChanged(false);
-                  },
-                ),
-              ),
-            ],
           ),
         ],
       ),
@@ -710,34 +579,6 @@ class _SmallMetricBox extends StatelessWidget {
   }
 }
 
-class _MiniStepBtn extends StatelessWidget {
-  final IconData icon;
-  final VoidCallback onTap;
-
-  const _MiniStepBtn({required this.icon, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 26,
-        height: 26,
-        decoration: BoxDecoration(
-          color: const Color(0xFF0F172A),
-          borderRadius: BorderRadius.circular(7),
-          border: Border.all(color: const Color(0xFF475569)),
-        ),
-        child: Icon(
-          icon,
-          color: Colors.white,
-          size: 14,
-        ),
-      ),
-    );
-  }
-}
-
 class _PidParamChip extends StatelessWidget {
   final String label;
   final String value;
@@ -779,52 +620,6 @@ class _PidParamChip extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _PumpActionButton extends StatelessWidget {
-  final String label;
-  final IconData icon;
-  final Color backgroundColor;
-  final bool isEnabled;
-  final VoidCallback onPressed;
-
-  const _PumpActionButton({
-    required this.label,
-    required this.icon,
-    required this.backgroundColor,
-    required this.isEnabled,
-    required this.onPressed,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Opacity(
-      opacity: isEnabled ? 1.0 : 0.38,
-      child: CupertinoButton(
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        color: backgroundColor,
-        disabledColor: backgroundColor.withValues(alpha: 0.4),
-        borderRadius: BorderRadius.circular(12),
-        onPressed: isEnabled ? onPressed : null,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, color: Colors.white, size: 18),
-            const SizedBox(width: 8),
-            Text(
-              label,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.5,
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }
